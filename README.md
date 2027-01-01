@@ -64,3 +64,7 @@ Protocol references retained from the implementation:
 - [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung): app inventory and paired remote protocol references.
 
 No project-wide license grant is included.
+
+## Automated security checks
+
+CI scans the committed snapshot with checksum-verified, redacted Gitleaks (not Git history). It parses tracked Python and shell code, runs Ruff's four unsafe-execution checks and ShellCheck error-level diagnostics. CodeQL covers ordinary Python source files and blocks high-severity or error-level results; extended or extensionless scripts are covered by the explicit syntax and Ruff checks, not a complete source audit. Synthetic tests run without hardware. The pinned optional websocket-client dependency is audited against the public advisory database. The package currently has no required third-party dependencies; the scanner does not audit system packages. No live TV traffic is sent.
