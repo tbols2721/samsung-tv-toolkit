@@ -56,6 +56,7 @@ def save_state(state):
 
 def open_tls(host):
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.check_hostname = False
     context.verify_mode = ssl.CERT_NONE  # Explicit certificate comparison before HTTP.
     sock = socket.create_connection((private_ip(host), 8002), timeout=5)
