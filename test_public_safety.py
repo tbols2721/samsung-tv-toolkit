@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import stat
+import ssl
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -49,6 +50,15 @@ class Safety(unittest.TestCase):
 
     def test_http_redirects_refused(self):
         self.assertIsNone(NoRedirect().redirect_request(None, None, 302, None, {}, 'http://8.8.8.8'))
+
+    def test_tls_version_floor_set_before_wrap(self):
+        with patch("remote_tv.socket.create_connection") as transport, \
+             patch.object(ssl.SSLContext, "wrap_socket", autospec=True) as wrap:
+            self.assertIs(remote_tv.open_tls("10.20.30.40"), wrap.return_value)
+            context, raw_socket = wrap.call_args.args
+            self.assertIs(raw_socket, transport.return_value)
+            self.assertEqual(context.minimum_version, ssl.TLSVersion.TLSv1_2)
+            self.assertEqual(wrap.call_args.kwargs["server_hostname"], "10.20.30.40")
 
     def test_cert_pin_checked_before_websocket_upgrade(self):
         package = Mock()
